@@ -1,49 +1,63 @@
-# Condensation Monitor: GitHub + Netlify setup
+# Building Monitoring Dashboard
 
-The page is static HTML on Netlify. A small Netlify Function saves every reading, location and
-technician name to a JSON file in your GitHub repo, so the whole team sees the same data.
-The GitHub token stays on Netlify's server and is never sent to the browser.
+One Netlify site with several pages, sharing one GitHub repository:
 
-## What is in this folder
-- `public/index.html`: the dashboard
-- `netlify/functions/api.js`: reads and writes the data file on GitHub
-- `netlify.toml`: Netlify settings
+- `index.html` : Overview of everything that needs attention (condensation risk, AC out of service, fans in alarm or on watch)
+- `condensation.html` : Air Conditioning Monitor (temperature, RH, dew point, wet bulb, AC status and tag)
+- `hvac.html` : Fan Monitor (fresh air, exhaust, supply, jet fan, pressurization, smoke extraction). Grouped by fan type with search and filters.
+- `pumps.html` : Pump Monitor (fire, domestic water, sewage and sump, pool and water features). Fire pumps get a weekly test-run check, sump pumps log the sump level.
+- `elevators.html` : Elevator Monitor (6 passenger and 1 service elevator): service status, mode, machine room temperature.
+- `plan.html`, `plan.js` : Asset plan page. Connects your asset rolling plan (upload CSV, Excel or JSON, or fetch from a web address), matches rows to equipment by tag, shows overdue and due items on the Overview and on each equipment card.
+- `equipment.js` : the equipment list (177 fans, 56 pumps, 7 elevators) taken from your Equipment List spreadsheet, sheet "Equipment Details"
+- `equip-rules.js`, `equip-monitor.js` : status rules and the shared page engine for pumps and elevators
+- `report.js` : the Summary report, Email report and PDF report with analysis on the Overview page (shift, technician, findings, sign-off, print)
 
-## Step 1. GitHub
-1. Create a new **private** repository, for example `condensation-monitor`.
-2. Upload everything in this folder (`public`, `netlify`, `netlify.toml`, `README.md`) to the `main` branch.
-3. Create a second branch named **`data`** (branch dropdown, type `data`, Create branch).
-   Readings are saved on this branch so each reading does not trigger a new Netlify deploy.
-4. Create a token: GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate.
-   - Repository access: **Only select repositories** > your repository
-   - Permissions > Repository permissions > **Contents: Read and write**
-   - Copy the token (starts with `github_pat_`).
+The team PIN and the technician roster are shared by all pages: add a technician once and they appear in every monitor.
 
-## Step 2. Netlify
-1. Netlify > Add new site > Import an existing project > GitHub > pick the repository.
-2. Netlify reads `netlify.toml`, so leave the build settings as they are and click Deploy.
-3. Site configuration > Environment variables > add:
+## Setup (new site)
+1. Create a GitHub repository and upload this folder's files, keeping the folder structure.
+2. Create a branch named `data` (or reuse your existing data branch).
+3. Create a fine-grained token: Repository access = **Only select repositories** (choose this repo), Permissions > Repository > **Contents: Read and write**.
+4. In Netlify: Add new site > Import from GitHub > pick the repo (publish directory `public`, functions `netlify/functions`, already set in netlify.toml).
+5. Site configuration > Environment variables: `GITHUB_TOKEN`, `GITHUB_REPO` (owner/repo), `GITHUB_BRANCH` (exact data branch name), `TEAM_PIN`.
+6. Deploy > Clear cache and deploy site.
 
-| Name | Value |
-|---|---|
-| `GITHUB_TOKEN` | the token from Step 1 |
-| `GITHUB_REPO` | `your-github-username/condensation-monitor` |
-| `GITHUB_BRANCH` | `data` |
-| `TEAM_PIN` | a PIN or password you choose, shared with your team |
+## Upgrading your existing condensation site
+Your readings stay where they are (`data/db.json`). Replace these in GitHub on the deployed branch:
+`public/index.html`, `public/condensation.html`, `public/hvac.html`, `public/pumps.html`, `public/elevators.html`, `public/equipment.js`, `public/equip-rules.js`, `public/equip-monitor.js`, `public/plan.html`, `public/plan.js`, `netlify/functions/equipment.json`, `public/demo.js`, `public/report.js`, `netlify/functions/api.js`.
+Fan data is created automatically as `data/hvac.json`. Pump and elevator readings are created as `data/pumps.json` and `data/elevators.json` on the first reading. Keep `GITHUB_BRANCH` unchanged.
 
-4. Deploys > Trigger deploy > Deploy site (so the function picks up the variables).
-5. Site configuration > Build & deploy > Branches and deploy contexts: make sure branch deploys are
-   off (production branch only), so saving data never rebuilds the site.
+## Loading the equipment list
+- Pumps and elevators: nothing to do. The units come from `equipment.js`, and the server stores only the readings.
+- Fans: open the Fan monitor once and choose **Load equipment list**. It adds every fan from the spreadsheet to your saved fan data. It skips tags that already exist, so it is safe to press twice. Your current fan units and readings stay as they are.
+- To change the equipment list later, edit the spreadsheet and ask for a refreshed `equipment.js`.
 
-## Step 3. First use
-1. Open your Netlify address. Enter the team PIN when asked (each device remembers it).
-2. Add your locations (Add location) and technician names (Technicians card). They are stored in GitHub and shared.
-3. Add readings: choose location, shift and technician, enter temperature and RH (surface is optional).
+## Email report and PDF report with AI analysis
+The Overview menu bar has two buttons on the far right:
+- **Email report** : opens the Summary report and the email (To plus additional addresses, remembered). Uses the saved addresses straight away, otherwise it asks for one.
+- **PDF report (AI analysis)** : writes an analysis, then opens the print window. Choose **Save as PDF**.
+The analysis is written by Claude through your Netlify function. To turn it on, add the environment variable `ANTHROPIC_API_KEY` in Netlify (optional `ANALYSIS_MODEL`, default `claude-sonnet-5-5`) and redeploy. The report text (readings, tags, findings) is sent to Anthropic when you press the button. Without the key, or in demo mode, the report gets an automatic analysis written from the report rules, and it says so in the report.
 
-## Good to know
-- Data file: `data/db.json` on the `data` branch. It is created automatically on the first save.
-- The file is kept under about 900 KB by dropping the oldest readings. They stay in the git history.
-  Use **Export CSV** regularly to keep a full record.
-- Anyone with the PIN can add readings. Do not share the PIN or the GitHub token outside the team.
-- Changing the PIN: edit `TEAM_PIN` in Netlify and redeploy. Devices will ask for the new PIN.
-- Wrong readings are not editable in the page. Edit `data/db.json` on the `data` branch in GitHub.
+## Connecting the asset rolling plan
+Open **Asset plan** and upload the plan (CSV, Excel or JSON). Columns are matched for you (Tag, Description, Planned work, Year, Due date, Cost, Status). If your plan has one column per year (2026, 2027, ...), tick "Years are columns". Rows match equipment when the plan tag equals the equipment tag. Download the **asset register** from the same page and use its `tag` column in your plan to make the match.
+
+To let the plan app talk to this site directly, set these in Netlify and redeploy:
+- `ASSET_API_KEY` : a long random key. The plan app sends it in the header `x-api-key`.
+- `PLAN_ORIGIN` : the plan app's web address, for example `https://arassetrollingplan.netlify.app`, so its pages may call this API from a browser.
+Then the plan app can read the register (`GET /.netlify/functions/api?kind=assets`, add `&format=csv` for CSV) and push the plan (`POST` with `{"kind":"plan","action":"setPlan","rows":[{"tag","action","year","due","cost","status"}]}`). The key only opens the register and the plan, never the readings. The plan is saved as `data/plan.json`.
+Upgrade note: also upload `netlify/functions/equipment.json` (the server needs it for the register).
+
+## Adding equipment
+Pumps and Elevators have an **Add equipment** card (type, tag, area, brand, rating). Added units are saved with the readings (`extra` in `data/pumps.json` and `data/elevators.json`) and appear in the Overview and reports. Only added units can be deleted. For fans, use **Add fan unit** on the Fan monitor.
+
+## Things to check in the spreadsheet
+- Eight fan tags (KEF-W-LZ-01/02, TEF-E-HZ-01A/02A/01B/02B, KEF-S-HZ-01B/02B) appear twice in the list, and one jacuzzi pump name appears twice. The second one is shown as, for example, `KEF-W-LZ-01 [#66]` with a "Check" note. Check the nameplates.
+- Pump item 41 is listed as SP-7-2, the same tag as item 42. It is shown as SP-7-1 with a "Check" note.
+- Pool and jacuzzi pumps have no tag in the list, so their description is used as the tag.
+- Jet fans, smoke extraction fans, pressurization fans and some small exhaust fans have no tag in the list. Tags were generated (JF-B3-01, SEF-1, SPF-1, RXF-01 and so on). Rename them if you use other tags.
+
+## Notes
+- With no server (for example opening the files directly), pages run in demo mode with sample data stored only in that browser.
+- Overview refreshes every minute. "No recent reading" means nothing logged in 24 hours.
+- Pump motor temperature limits are 70 °C (watch) and 85 °C (alarm). Elevator machine room limits are 35 °C and 40 °C. They are set at the top of `equip-rules.js`.
+- Alarm limits for fans (CO 25/50 ppm, temperature 35/40 °C by default) are set on the Fan monitor page.
