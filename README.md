@@ -36,7 +36,14 @@ Fan data is created automatically as `data/hvac.json`. Pump and elevator reading
 The Overview menu bar has two buttons on the far right:
 - **Email report** : opens the Summary report and the email (To plus additional addresses, remembered). Uses the saved addresses straight away, otherwise it asks for one.
 - **PDF report (AI analysis)** : writes an analysis, then opens the print window. Choose **Save as PDF**.
-The analysis is written by Claude through your Netlify function. To turn it on, add the environment variable `ANTHROPIC_API_KEY` in Netlify (optional `ANALYSIS_MODEL`, default `claude-sonnet-5-5`) and redeploy. The report text (readings, tags, findings) is sent to Anthropic when you press the button. Without the key, or in demo mode, the report gets an automatic analysis written from the report rules, and it says so in the report.
+The analysis is written by an AI service through your Netlify function. Pick one provider and add its variables in Netlify, then redeploy:
+
+- **Groq (fast, free tier):** `GROQ_API_KEY` (key from console.groq.com). Default model `llama-3.3-70b-versatile`.
+- **Anthropic (Claude):** `ANTHROPIC_API_KEY`. Default model `claude-sonnet-5-5`.
+- **Any OpenAI-compatible service:** `AI_PROVIDER=openai`, `AI_API_KEY`, and optionally `AI_BASE_URL` (default `https://api.openai.com/v1`).
+- Optional: `AI_PROVIDER` (`groq`, `anthropic` or `openai`) to force a provider, and `ANALYSIS_MODEL` to choose a model.
+
+The report text (readings, tags, findings) is sent to the provider you choose when you press the button. Without a key, or in demo mode, the report gets an automatic analysis written from the report rules, and it says so in the report.
 
 ## Connecting the asset rolling plan
 Open **Asset plan** and upload the plan (CSV, Excel or JSON). Columns are matched for you (Tag, Description, Planned work, Year, Due date, Cost, Status). If your plan has one column per year (2026, 2027, ...), tick "Years are columns". Rows match equipment when the plan tag equals the equipment tag. Download the **asset register** from the same page and use its `tag` column in your plan to make the match.
@@ -61,3 +68,17 @@ Pumps and Elevators have an **Add equipment** card (type, tag, area, brand, rati
 - Overview refreshes every minute. "No recent reading" means nothing logged in 24 hours.
 - Pump motor temperature limits are 70 °C (watch) and 85 °C (alarm). Elevator machine room limits are 35 °C and 40 °C. They are set at the top of `equip-rules.js`.
 - Alarm limits for fans (CO 25/50 ppm, temperature 35/40 °C by default) are set on the Fan monitor page.
+
+## Automatic email (PDF report by Gmail)
+
+The server can email the Summary report as a PDF on a schedule, with nobody at the dashboard. You set it up once in Netlify, then choose the times in the dashboard.
+
+1. **Make a Google App password** for the Gmail account that will send the mail. In your Google account turn on 2-step verification, then open Security, App passwords, create one (name it "Building monitor") and copy the 16 letters.
+2. **In Netlify** (Site configuration, Environment variables) add:
+   - `GMAIL_USER` = the Gmail address that sends the report
+   - `GMAIL_APP_PASSWORD` = the 16-letter App password
+   - Optional: `MAIL_FROM_NAME` (the sender name) and `REPORT_TZ` (default `Asia/Manila`)
+3. **Redeploy** the site. Netlify installs the packages listed in `netlify/functions/package.json` by itself.
+4. **In the dashboard** open Overview, press Email report, enter the To and Additional emails, tick **Send automatically**, type the times (for example `06:00, 14:00, 22:00`) and press **Save automatic email**. Press **Send test now** to try it; the "Last run" line shows the result.
+
+How it works: a Netlify scheduled function wakes every 15 minutes, and when a time you set has just passed it sends the report once. The settings are kept in `data/mail.json` on your data branch. The PDF is made on the server from your saved data, so it looks the same as the on-screen report. The shift is named from the time of day (06:00 to 14:00 First, 14:00 to 22:00 Second, otherwise Third) and "Prepared by" says "Automatic report".

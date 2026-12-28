@@ -51,7 +51,7 @@
   btn.textContent = "Summary report";
   btn.style.marginRight = "8px";
   btn.onclick = toggle;
-  if (hd) hd.insertBefore(btn, hd.firstChild);
+  
   var AI = { text: "", src: "", busy: false };
   var nav = document.querySelector(".topnav"), bEm = null, bPdf = document.createElement("button");
   if (nav) {
@@ -87,6 +87,7 @@
     if (open()) { rep.style.display = "none"; document.body.classList.remove("reporting"); return; }
     rep.style.display = "block"; document.body.classList.add("reporting");
     build();
+    if (!/jsdom/i.test(navigator.userAgent)) amLoad();
     if (rep.scrollIntoView) rep.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function g(x) { return x == null || x === "" ? "–" : f(x); }
@@ -117,10 +118,10 @@
         return '<div class="rctl" style="margin:5px 0"><select onchange="REP.pb(' + i + ',\'n\',this.value)">' + opts(techs, x.n) + '</select>' +
           (sel.pb.length > 1 ? '<button type="button" style="background:transparent;color:var(--bad);border-color:var(--bad)" onclick="REP.pbDel(' + i + ')">Remove</button>' : "") + "</div>";
       }).join("") + '<button type="button" onclick="REP.pbAdd()" style="background:transparent;color:var(--accent)">+ Add another technician</button></div>';
-    h += '<h4 class="noprint">Email this report</h4><div class="rctl noprint"><label>To <input id="rp-to" style="width:260px" placeholder="name@company.com" value="' + esc(sel.to) + '" onchange="REP.set(\'to\',this.value)"></label>' +
+    h += '<h4 class="noprint">Email this report</h4><div class="rctl noprint"><label>Date and time <input id="rp-dt" type="datetime-local" value="' + esc(sel.dt || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16)) + '" onchange="REP.set(\'dt\',this.value)"></label><label>To <input id="rp-to" style="width:260px" placeholder="name@company.com" value="' + esc(sel.to) + '" onchange="REP.set(\'to\',this.value)"></label>' +
       '<label>Additional emails <input id="rp-cc" style="width:300px" placeholder="more@company.com, other@company.com" value="' + esc(sel.cc) + '" onchange="REP.set(\'cc\',this.value)"></label></div>' +
-      '<div class="rctl noprint"><button onclick="REP.mail()">Email report</button> <button onclick="REP.copy()" style="background:transparent;color:var(--accent)">Copy report text</button> <span id="rp-msg" class="sub"></span></div>' +
-      '<div class="sub noprint">Separate several addresses with commas or semicolons. Addresses are remembered on this device. Email opens in your own mail app, so you can attach the PDF (Print report, then Save as PDF) before sending.</div>';
+      '<div class="rctl noprint"><button onclick="REP.mail(true)">Send with Gmail</button> <button onclick="REP.mail()" style="background:transparent;color:var(--accent)">Open in mail app</button> <button onclick="REP.copy()" style="background:transparent;color:var(--accent)">Copy report text</button> <span id="rp-msg" class="sub"></span></div>' +
+      '<div class="sub noprint">Separate several addresses with commas or semicolons. Addresses are remembered on this device. Email opens in your own mail app, so you can attach the PDF (Print report, then Save as PDF) before sending.</div>' + amPanel();
     var PL = L.plan || { rows: 0, overdue: 0, soon: 0, matched: 0 };
     h += '<div class="sbar ' + overall + '"><span>Overall status</span><b>' + ot + "</b><span>" + (k.hi + k.al + k.pal) + " alarm or high-risk item(s), " + (k.wa + k.fw + k.pw + k.eb + k.acx) + " on watch</span></div>";
     var tile = function (t, v, sub) { return '<div class="tile"><div class="t">' + t + "</div><b>" + v + '</b><div class="s">' + sub + "</div></div>"; };
@@ -197,6 +198,59 @@
     h += '<div class="sig"><div>Reviewed by<br>Duty Engineer</div><div>Noted by<br>Chief Engineer</div><div>Date and time<br>&nbsp;</div></div>';
     rep.innerHTML = h;
   }
+  // ---- Automatic email (the server sends the PDF on a schedule; settings are saved on the server) ----
+  var AM = { s: null, err: "", busy: false };
+  function amLoad() {
+    return fetch("/.netlify/functions/api?kind=mail", { headers: { "x-team-pin": pinNow() } })
+      .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+      .then(function (x) {
+        if (x.r.ok && x.j && x.j.times) { AM.s = x.j; AM.err = ""; if (!sel.to && !sel.cc) { sel.to = x.j.to || ""; sel.cc = x.j.cc || ""; } }
+        else AM.err = "unavailable";
+      }).catch(function () { AM.err = "unavailable"; })
+      .then(function () { if (open() && !AM.busy) build(); });
+  }
+  function amPanel() {
+    var s = AM.s, h = '<h4 class="noprint">Automatic email</h4><div class="noprint pbox">';
+    if (!s) return h + '<div class="sub">' + (AM.err ? "Automatic email works on the live site, not in this preview." : "Loading...") + "</div></div>";
+    var t = sel.amt != null ? sel.amt : (s.times || []).join(", "), on = sel.amo != null ? sel.amo : s.enabled;
+    h += '<div class="sub" style="margin-bottom:6px">The server sends the report as a PDF by Gmail at the times below (Manila time), even when nobody has the page open. It goes to the To and Additional emails above.</div>' +
+      '<div class="rctl"><label><input type="checkbox" id="am-on"' + (on ? " checked" : "") + ' onchange="REP.set(\'amo\',this.checked)"> Send automatically</label>' +
+      '<label>Times (24-hour) <input id="am-times" style="width:200px" placeholder="06:00, 14:00, 22:00" value="' + esc(t) + '" onchange="REP.set(\'amt\',this.value)"></label></div>' +
+      '<div class="rctl"><button onclick="REP.amSave()">Save automatic email</button> <button onclick="REP.amTest()" style="background:transparent;color:var(--accent)">Send test now</button> <span id="am-msg" class="sub"></span></div>';
+    if (!s.configured) h += '<div class="sub" style="color:var(--bad)">Gmail is not connected on the server yet. In Netlify add GMAIL_USER and GMAIL_APP_PASSWORD, then redeploy.</div>';
+    else h += '<div class="sub">Sending from ' + esc(s.from) + ".</div>";
+    if (s.last) h += '<div class="sub" style="color:' + (s.last.ok ? "var(--ok)" : "var(--bad)") + '">Last run ' + new Date(s.last.t).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + ": " + esc(s.last.msg) + "</div>";
+    return h + "</div>";
+  }
+  function amMsg(t, bad) { var m = document.getElementById("am-msg"); if (m) { m.textContent = t; m.style.color = bad ? "var(--bad)" : "var(--mute)"; } }
+  function amPost(url, body) {
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-team-pin": pinNow() }, body: JSON.stringify(body) })
+      .then(function (r) { return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t); } catch (e) {} return { r: r, j: j }; }); });
+  }
+  function amSave() {
+    var on = document.getElementById("am-on"), tm = document.getElementById("am-times");
+    amMsg("Saving...");
+    return amPost("/.netlify/functions/api", { kind: "mail", action: "save", enabled: !!(on && on.checked), to: sel.to, cc: sel.cc, times: tm ? tm.value : "" })
+      .then(function (x) {
+        if (!x.r.ok) { amMsg((x.j && x.j.error) || "Could not save.", 1); return; }
+        sel.amt = null; sel.amo = null;
+        try { localStorage.setItem("rep-emails", JSON.stringify({ to: sel.to, cc: sel.cc })); } catch (e) {}
+        return amLoad().then(function () { amMsg((on && on.checked) ? "Saved. The report will be emailed at these times." : "Saved. Automatic email is off."); });
+      }).catch(function () { amMsg("Could not reach the server.", 1); });
+  }
+  function amTest() {
+    var to = emails(sel.to), cc = emails(sel.cc);
+    if (!to.length && !cc.length) { amMsg("Enter an email address in To first.", 1); return; }
+    amMsg("Preparing the test email... this takes about 20 seconds.");
+    AM.busy = true;
+    return amPost("/.netlify/functions/send-report-background", { to: (to.length ? to : cc).join(","), cc: to.length ? cc.join(",") : "" })
+      .then(function (x) {
+        if (x.r.status === 401) { amMsg("Wrong or missing PIN.", 1); AM.busy = false; return; }
+        if (!x.r.ok && x.r.status !== 202) { amMsg("The server could not start the test (" + x.r.status + ").", 1); AM.busy = false; return; }
+        setTimeout(function () { AM.busy = false; amLoad().then(function () { amMsg("Check the 'Last run' line above, then your inbox."); }); }, 25000);
+      }).catch(function () { AM.busy = false; amMsg("Could not reach the server.", 1); });
+  }
+  function rdate() { var d = sel.dt ? new Date(sel.dt) : new Date(); return isNaN(d) ? new Date() : d; }
   function emails(v) { return String(v || "").split(/[;,\s]+/).filter(Boolean); }
   function bad(a) { return a.filter(function (x) { return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); }); }
   function msg(t, err) { var m = document.getElementById("rp-msg"); if (m) { m.textContent = t; m.style.color = err ? "var(--bad)" : "var(--mute)"; } }
@@ -205,7 +259,7 @@
     var k = L.k, o = [];
     var ov = (k.hi || k.al || k.pal) ? "ACTION REQUIRED" : (k.wa || k.fw || k.acx || k.pw || k.eb) ? "WATCH" : "NORMAL";
     o.push("BUILDING MONITORING SUMMARY REPORT");
-    o.push(new Date().toLocaleString([], { weekday: "long", day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }));
+    o.push(rdate().toLocaleString([], { weekday: "long", day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }));
     if (sel.sh || sel.tc) o.push([sel.sh, sel.tc && "Prepared by " + sel.tc].filter(Boolean).join(" | "));
     o.push("", "Overall status: " + ov);
     o.push("Locations " + k.loc + " | High risk " + k.hi + " | Watch " + k.wa + " | AC out of service " + k.acx);
@@ -234,14 +288,20 @@
     if (sel.nt) o.push("", "Remarks: " + sel.nt);
     return o.join("\n");
   }
-  function mail() {
+  function mail(gm) {
     var to = emails(sel.to), cc = emails(sel.cc), b = bad(to.concat(cc));
     if (!to.length && !cc.length) { msg("Enter at least one email address.", 1); return; }
     if (b.length) { msg("Check this address: " + b[0], 1); return; }
     try { localStorage.setItem("rep-emails", JSON.stringify({ to: sel.to, cc: sel.cc })); } catch (e) {}
     var first = to.length ? to : cc, rest = to.length ? cc : [];
-    var subj = "Building Monitoring Summary Report - " + new Date().toLocaleDateString([], { day: "2-digit", month: "short", year: "numeric" }) + (sel.sh ? " (" + sel.sh + ")" : "");
+    var subj = "Building Monitoring Summary Report - " + rdate().toLocaleString([], { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (sel.sh ? " (" + sel.sh + ")" : "");
     var url = "mailto:" + first.join(",") + "?subject=" + encodeURIComponent(subj) + (rest.length ? "&cc=" + encodeURIComponent(rest.join(",")) : "") + "&body=" + encodeURIComponent(text(false));
+    if (gm) {
+      var body = text(false); if (body.length > 1800) body = body.slice(0, 1800) + "\n...";
+      var gurl = "https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=" + encodeURIComponent(first.join(",")) + (rest.length ? "&cc=" + encodeURIComponent(rest.join(",")) : "") + "&su=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body + "\n\n(Attach the PDF report to this email.)");
+      var g = document.createElement("a"); g.href = gurl; g.target = "_blank"; g.rel = "noopener"; document.body.appendChild(g); g.click(); g.remove();
+      msg("Opening Gmail. Attach the PDF report before you send."); return;
+    }
     var a = document.createElement("a"); a.href = url; a.target = "_top"; document.body.appendChild(a); a.click(); a.remove();
     msg("Opening your mail app. If nothing opens, use Copy report text and paste it into an email.");
   }
@@ -295,7 +355,7 @@
     var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
     return fetch("/.netlify/functions/api", { method: "POST", headers: { "Content-Type": "application/json", "x-team-pin": pinNow() }, body: body, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
-      .then(function (x) { if (x.r.ok && x.j && x.j.analysis) { AI.text = x.j.analysis; AI.src = "AI analysis (Claude)"; } else throw new Error((x.j && x.j.error) || "unavailable"); })
+      .then(function (x) { if (x.r.ok && x.j && x.j.analysis) { AI.text = x.j.analysis; AI.src = "AI analysis (" + (x.j.model || "AI") + ")"; } else throw new Error((x.j && x.j.error) || "unavailable"); })
       .catch(function () { AI.text = localAnalysis(); AI.src = "Automatic analysis (AI analysis is not available here, so this was written from the report rules)"; })
       .then(function () { clearTimeout(to); AI.busy = false; renderAi(); if (open()) build(); });
   }
@@ -312,7 +372,7 @@
     var go = function () { var to = emails(sel.to).concat(emails(sel.cc)); if (to.length) mail(); else { var i = document.getElementById("rp-to"); if (i) { i.focus(); i.scrollIntoView({ behavior: "smooth", block: "center" }); } msg("Enter an email address, then press Email report below.", 1); } };
     if (AI.text) go(); else analyze().then(go);
   }
-  window.REP = { pb: function (i, k2, v) { sel.pb[i][k2] = v; pbSync(); build(); }, pbAdd: function () { sel.pb.push({ n: "", r: "" }); build(); }, pbDel: function (i) { sel.pb.splice(i, 1); if (!sel.pb.length) sel.pb = [{ n: "", r: "" }]; pbSync(); build(); }, pdf: pdf, analyze: analyze, emailTop: emailTop, toggle: toggle, mail: mail, copy: copy, text: text, set: function (k2, v) { sel[k2] = v; if (k2 === "to" || k2 === "cc") { try { localStorage.setItem("rep-emails", JSON.stringify({ to: sel.to, cc: sel.cc })); } catch (e) {} return; } if (k2 === "nt") return; build(); } };
+  window.REP = { amSave: amSave, amTest: amTest, pb: function (i, k2, v) { sel.pb[i][k2] = v; pbSync(); build(); }, pbAdd: function () { sel.pb.push({ n: "", r: "" }); build(); }, pbDel: function (i) { sel.pb.splice(i, 1); if (!sel.pb.length) sel.pb = [{ n: "", r: "" }]; pbSync(); build(); }, pdf: pdf, analyze: analyze, emailTop: emailTop, toggle: toggle, mail: mail, copy: copy, text: text, set: function (k2, v) { sel[k2] = v; if (k2 === "to" || k2 === "cc") { try { localStorage.setItem("rep-emails", JSON.stringify({ to: sel.to, cc: sel.cc })); } catch (e) {} return; } if (k2 === "nt" || k2 === "dt" || k2 === "amt" || k2 === "amo") return; build(); } };
   window.onLast = function () { if (open()) build(); };
   if (window.LAST && open()) build();
 })();

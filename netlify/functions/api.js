@@ -15,11 +15,20 @@ const ELEV_PATH = process.env.ELEV_DATA_PATH || "data/elevators.json";
 const ALL_PATHS = [COND_PATH, HVAC_PATH, PUMP_PATH, ELEV_PATH];
 const PIN = process.env.TEAM_PIN || "";
 const PLAN_PATH = process.env.PLAN_DATA_PATH || "data/plan.json";
+const MAIL_PATH = process.env.MAIL_DATA_PATH || "data/mail.json";   // automatic email settings
+const MAIL_READY = !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 const ASSET_API_KEY = process.env.ASSET_API_KEY || "";   // lets another app (your asset rolling plan) read assets and push the plan
 const PLAN_ORIGIN = process.env.PLAN_ORIGIN || "";       // allow that app's web address to call this API from a browser (CORS)
 const EQUIP = require("./equipment.json");               // the Equipment List: fans, pumps, elevators
-const AI_KEY = process.env.ANTHROPIC_API_KEY || "";
-const AI_MODEL = process.env.ANALYSIS_MODEL || "claude-sonnet-5-5";
+// AI provider: "anthropic" (default), "groq" or "openai" (any OpenAI-compatible service).
+const AI_PROVIDER = (process.env.AI_PROVIDER || (process.env.GROQ_API_KEY && !process.env.ANTHROPIC_API_KEY ? "groq" : "anthropic")).toLowerCase();
+const AI_KEY = AI_PROVIDER === "groq" ? (process.env.GROQ_API_KEY || process.env.AI_API_KEY || "")
+  : AI_PROVIDER === "openai" ? (process.env.AI_API_KEY || process.env.OPENAI_API_KEY || "")
+  : (process.env.ANTHROPIC_API_KEY || process.env.AI_API_KEY || "");
+const AI_MODEL = process.env.ANALYSIS_MODEL || (AI_PROVIDER === "groq" ? "llama-3.3-70b-versatile" : AI_PROVIDER === "openai" ? "gpt-4o-mini" : "claude-sonnet-5-5");
+const AI_URL = AI_PROVIDER === "groq" ? "https://api.groq.com/openai/v1/chat/completions"
+  : AI_PROVIDER === "openai" ? (process.env.AI_BASE_URL || "https://api.openai.com/v1") .replace(/\/chat\/completions\/?$/, "").replace(/\/$/, "") + "/chat/completions"
+  : "https://api.anthropic.com/v1/messages";
 const MAX_BYTES = 900000;                              // GitHub contents API limit is about 1 MB
 
 const SHIFTS = ["First", "Second", "Third"];
@@ -56,6 +65,8 @@ const EMPTY = (path) =>
     ? { units: [], data: {}, techs: [], lim: { co1: 25, co2: 50, t1: 35, t2: 40 } }
     : path === PLAN_PATH
     ? { rows: [], mapping: null, updated: 0, source: "" }
+    : path === MAIL_PATH
+    ? { enabled: false, to: "", cc: "", times: ["06:00", "14:00", "22:00"], sent: {}, last: null }
     : path === PUMP_PATH || path === ELEV_PATH
     ? { data: {}, techs: [], extra: [] }
     : { locs: [], data: {}, techs: [] };
@@ -282,6 +293,10 @@ exports.handler = async (event) => {
         if (q.format === "csv") return { statusCode: 200, headers: { ...headers, "Content-Type": "text/csv" }, body: csvOf(rows) };
         return out(200, { generated: Date.now(), count: rows.length, assets: rows });
       }
+      if (q.kind === "mail") {
+        const m = (await load(MAIL_PATH)).db;
+        return out(200, { enabled: !!m.enabled, to: m.to || "", cc: m.cc || "", times: m.times || [], last: m.last || null, configured: MAIL_READY, from: MAIL_READY ? process.env.GMAIL_USER : "" });
+      }
       const gp = q.kind === "plan" ? PLAN_PATH : q.kind === "hvac" ? HVAC_PATH : q.kind === "pump" ? PUMP_PATH : q.kind === "elev" ? ELEV_PATH : COND_PATH;
       return out(200, (await load(gp)).db);
     }
@@ -295,27 +310,44 @@ exports.handler = async (event) => {
       const db = await mutate(PLAN_PATH, (d) => { d.rows = list; d.mapping = mapping; d.updated = Date.now(); d.source = clean(b.source, 120); }, "Update asset plan: " + list.length + " rows");
       return out(200, db);
     }
+    if (b.kind === "mail") {
+      if (b.action !== "save") throw new HttpError(400, "Unknown action");
+      const em = (s) => String(s == null ? "" : s).split(/[,;\s]+/).filter(Boolean);
+      const okMail = (x) => /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(x) && x.length <= 120;
+      const to = em(b.to), cc = em(b.cc);
+      if (to.length + cc.length > 12) throw new HttpError(400, "Too many email addresses (12 at most)");
+      const badMail = to.concat(cc).find((x) => !okMail(x));
+      if (badMail) throw new HttpError(400, "Check this address: " + badMail);
+      const times = Array.from(new Set(em(b.times))).sort();
+      if (times.length > 8 || times.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new HttpError(400, "Times must look like 06:00, 14:00 (24-hour, up to 8)");
+      if (b.enabled && !to.length && !cc.length) throw new HttpError(400, "Enter at least one email address before turning it on");
+      await mutate(MAIL_PATH, (d) => { d.enabled = !!b.enabled; d.to = to.join(", "); d.cc = cc.join(", "); d.times = times; }, "Email report settings");
+      return out(200, { ok: true });
+    }
     if (b.kind === "analyze") {
-      if (!AI_KEY) throw new HttpError(501, "AI analysis is not configured: set ANTHROPIC_API_KEY in Netlify.");
+      if (!AI_KEY) throw new HttpError(501, "AI analysis is not configured: set GROQ_API_KEY (or ANTHROPIC_API_KEY) in Netlify.");
       const rep = String(b.report == null ? "" : b.report).slice(0, 20000).trim();
       if (rep.length < 50) throw new HttpError(400, "Report text missing");
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 9000);
       try {
-        const r = await fetch("https://api.anthropic.com/v1/messages", {
+        const SYSTEM = "You are an assistant to the Chief Engineer of a luxury high-rise building. You read a shift monitoring report (condensation and air conditioning, fans, pumps, elevators) and write a short, practical analysis in plain text, under 330 words. Use these headings in capitals, each on its own line: SUMMARY, PRIORITIES, LIKELY CAUSES, RECOMMENDED ACTIONS, DATA GAPS. Under each heading use short sentences or lines starting with '- '. Use only facts in the report, never invent readings, and say when something is unclear. No markdown symbols other than the '- ' bullets.";
+        const anth = AI_PROVIDER === "anthropic";
+        const r = await fetch(AI_URL, {
           method: "POST",
           signal: ctl.signal,
-          headers: { "x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({
-            model: AI_MODEL,
-            max_tokens: 900,
-            system: "You are an assistant to the Chief Engineer of a luxury high-rise building. You read a shift monitoring report (condensation and air conditioning, fans, pumps, elevators) and write a short, practical analysis in plain text, under 330 words. Use these headings in capitals, each on its own line: SUMMARY, PRIORITIES, LIKELY CAUSES, RECOMMENDED ACTIONS, DATA GAPS. Under each heading use short sentences or lines starting with '- '. Use only facts in the report, never invent readings, and say when something is unclear. No markdown symbols other than the '- ' bullets.",
-            messages: [{ role: "user", content: rep }],
-          }),
+          headers: anth
+            ? { "x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" }
+            : { authorization: "Bearer " + AI_KEY, "content-type": "application/json" },
+          body: JSON.stringify(anth
+            ? { model: AI_MODEL, max_tokens: 900, system: SYSTEM, messages: [{ role: "user", content: rep }] }
+            : { model: AI_MODEL, max_tokens: 900, temperature: 0.3, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: rep }] }),
         });
         if (!r.ok) throw new HttpError(502, "AI service failed (" + r.status + ")");
         const j = await r.json();
-        const text = ((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n") || "").trim();
+        const text = (anth
+          ? ((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n") || "")
+          : (((j.choices || [])[0] || {}).message || {}).content || "").trim();
         if (!text) throw new HttpError(502, "AI service returned no text");
         return out(200, { analysis: text.slice(0, 4000), model: AI_MODEL });
       } catch (e) {
@@ -442,3 +474,5 @@ exports.handler = async (event) => {
     return out(e.status || 500, { error: e.message });
   }
 };
+
+exports.internals = { load, mutate, MAIL_PATH, HttpError };
