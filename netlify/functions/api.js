@@ -298,7 +298,13 @@ exports.handler = async (event) => {
         return out(200, { enabled: !!m.enabled, to: m.to || "", cc: m.cc || "", times: m.times || [], last: m.last || null, configured: MAIL_READY, from: MAIL_READY ? process.env.GMAIL_USER : "" });
       }
       const gp = q.kind === "plan" ? PLAN_PATH : q.kind === "hvac" ? HVAC_PATH : q.kind === "pump" ? PUMP_PATH : q.kind === "elev" ? ELEV_PATH : COND_PATH;
-      return out(200, (await load(gp)).db);
+      const res = (await load(gp)).db;
+      // The technician list is kept in the Air Conditioning Monitor file. Every other monitor shows those names too.
+      if (gp !== COND_PATH && gp !== PLAN_PATH) {
+        const c = (await load(COND_PATH)).db;
+        res.techs = Array.from(new Set([].concat(c.techs || [], res.techs || [])));
+      }
+      return out(200, res);
     }
     if (event.httpMethod !== "POST") return out(405, { error: "Method not allowed" });
 
