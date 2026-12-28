@@ -199,7 +199,7 @@ function validPlanRow(x) {
   const o = {
     tag: clean(x && x.tag, 60), name: clean(x && x.name, 120), action: clean(x && x.action, 100),
     year: y !== null && y >= 1990 && y <= 2100 ? Math.round(y) : null, due,
-    cost: num(x && x.cost), status: clean(x && x.status, 40), priority: clean(x && x.priority, 20), note: clean(x && x.note, 160),
+    cost: num(x && x.cost), cat: clean(x && x.cat, 60), loc: clean(x && x.loc, 100), status: clean(x && x.status, 40), priority: clean(x && x.priority, 20), note: clean(x && x.note, 160),
   };
   if (!o.tag && !o.name) return null;
   return o;
@@ -208,7 +208,8 @@ function validPlanRow(x) {
 // The asset register: every fan, pump and elevator with its tag, details and last reading.
 async function register() {
   const [hv, pm, el] = await Promise.all([load(HVAC_PATH), load(PUMP_PATH), load(ELEV_PATH)]);
-  const last = (a) => { const r = a && a[a.length - 1]; return r ? { at: r.t, status: r.st, mode: r.mo || "", by: r.by || "", shift: r.sh || "" } : null; };
+  const cond = (s) => /^(defective|under maintenance)$/i.test(s) ? "Defective" : /^(running|standby|in service)$/i.test(s) ? "Operational" : "Not operational";
+  const last = (a) => { const r = a && a[a.length - 1]; return r ? { at: r.t, status: r.st, condition: cond(r.st), mode: r.mo || "", by: r.by || "", shift: r.sh || "" } : null; };
   const rows = [];
   const mk = (cat, u, arr, src, id) => rows.push({
     assetId: id || u.id, tag: u.tag, name: u.name || "", category: cat, type: u.type, group: u.grp || "", area: u.area || u.loc || "",
