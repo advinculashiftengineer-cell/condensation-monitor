@@ -78,7 +78,15 @@ The server can email the Summary report as a PDF on a schedule, with nobody at t
    - `GMAIL_USER` = the Gmail address that sends the report
    - `GMAIL_APP_PASSWORD` = the 16-letter App password
    - Optional: `MAIL_FROM_NAME` (the sender name) and `REPORT_TZ` (default `Asia/Manila`)
-3. **Redeploy** the site. Netlify installs the packages listed in `netlify/functions/package.json` by itself.
+3. **Redeploy** the site. Netlify installs the packages listed in `package.json` (in the top folder of the repo) by itself, so upload that file too.
 4. **In the dashboard** open Overview, press Email report, enter the To and Additional emails, tick **Send automatically**, type the times (for example `06:00, 14:00, 22:00`) and press **Save automatic email**. Press **Send test now** to try it; the "Last run" line shows the result.
 
 How it works: a Netlify scheduled function wakes every 15 minutes, and when a time you set has just passed it sends the report once. The settings are kept in `data/mail.json` on your data branch. The PDF is made on the server from your saved data, so it looks the same as the on-screen report. The shift is named from the time of day (06:00 to 14:00 First, 14:00 to 22:00 Second, otherwise Third) and "Prepared by" says "Automatic report".
+
+## Starting data (data/db.json)
+
+`data/db.json` holds the 53 locations and the latest reading of each, taken from the Condensation Monitor report printed on 27 Dec 2026 (each reading keeps its technician, shift, AC tag and AC status). Use it only when the Air Conditioning Monitor has no data. It does not contain older readings, because the report only shows the latest reading per location.
+
+1. In GitHub open the branch the site reads from (the same name as `GITHUB_BRANCH`, for example `data-from-main`).
+2. Add file, Upload files, and drop in the `data` folder (or just `db.json` inside a folder named `data`). Commit.
+3. Reload the site. If you already have readings in `data/db.json` on that branch, do not upload this file over it, because it replaces the whole file.
