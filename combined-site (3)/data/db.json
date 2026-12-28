@@ -1,0 +1,858 @@
+{
+ "locs": [
+  {
+   "id": "lmv1mo000x0",
+   "name": "West Lift Lobby GF"
+  },
+  {
+   "id": "lmv1mo0rsx1",
+   "name": "EAST LIFT LOBBY GF"
+  },
+  {
+   "id": "lmv1mo1jkx2",
+   "name": "CLUBHOUSE"
+  },
+  {
+   "id": "lmv1mo2bcx3",
+   "name": "SOUTH LIFT LOBBY GF"
+  },
+  {
+   "id": "lmv1mo334x4",
+   "name": "WEST LOUNGE GF"
+  },
+  {
+   "id": "lmv1mo3uwx5",
+   "name": "EAST LOUNGE GF"
+  },
+  {
+   "id": "lmv1mo4mox6",
+   "name": "SOUTH LOUNGE GF"
+  },
+  {
+   "id": "lmv1mo5egx7",
+   "name": "WEST MAIL ROOM GF"
+  },
+  {
+   "id": "lmv1mo668x8",
+   "name": "EAST MAIL ROOM GF"
+  },
+  {
+   "id": "lmv1mo6y0x9",
+   "name": "SOUTH MAIL ROOM GF"
+  },
+  {
+   "id": "lmv1mo7psx0",
+   "name": "MAIN LOBBY ENTRANCE GF"
+  },
+  {
+   "id": "lmv1mo8hkx1",
+   "name": "SPIRAL STAIR AREA GF"
+  },
+  {
+   "id": "lmv1mo99cx2",
+   "name": "SPIRALSTAIR LANDING 2/F"
+  },
+  {
+   "id": "lmv1moa14x3",
+   "name": "MAIN LOUNGE 2/F"
+  },
+  {
+   "id": "lmv1moaswx4",
+   "name": "AMENITIES RECEPTION AREA"
+  },
+  {
+   "id": "lmv1mobkox5",
+   "name": "READING ROOM 2/F"
+  },
+  {
+   "id": "lmv1moccgx6",
+   "name": "CLUBHOUSE 2/F"
+  },
+  {
+   "id": "lmv1mod48x7",
+   "name": "WEST HALLWAY 2/F"
+  },
+  {
+   "id": "lmv1modw0x8",
+   "name": "EAST HALLWAY 2/F"
+  },
+  {
+   "id": "lmv1moensx9",
+   "name": "SOUTH HALLWAY 2/F"
+  },
+  {
+   "id": "lmv1moffkx0",
+   "name": "GAME ROOM 2/F"
+  },
+  {
+   "id": "lmv1mog7cx1",
+   "name": "MINI THEATRE 2/F"
+  },
+  {
+   "id": "lmv1mogz4x2",
+   "name": "MALE CHANGING ROOM 2/F"
+  },
+  {
+   "id": "lmv1mohqwx3",
+   "name": "FEMALE CHANGING ROOM 2/F"
+  },
+  {
+   "id": "lmv1moiiox4",
+   "name": "GYM 2/F"
+  },
+  {
+   "id": "lmv1mojagx5",
+   "name": "CHILDREN PLAY ROOM 2/F"
+  },
+  {
+   "id": "lmv1mok28x6",
+   "name": "BOARD ROOM 2/F"
+  },
+  {
+   "id": "lmv1moku0x7",
+   "name": "FEMALE COMFORT ROOM 2/F"
+  },
+  {
+   "id": "lmv1mollsx8",
+   "name": "MALE COMFORT ROOM 2/F"
+  },
+  {
+   "id": "lmv1momdkx9",
+   "name": "SOLENE 1"
+  },
+  {
+   "id": "lmv1mon5cx0",
+   "name": "SOLENE 2"
+  },
+  {
+   "id": "lmv1monx4x1",
+   "name": "SOLENE 3"
+  },
+  {
+   "id": "lmv1mooowx2",
+   "name": "PWD CR 2/F"
+  },
+  {
+   "id": "lmv1mopgox3",
+   "name": "OUTDOOR MALE CR 2/F"
+  },
+  {
+   "id": "lmv1moq8gx4",
+   "name": "OUTDOOR FEMALE CR 2/F"
+  },
+  {
+   "id": "lmv1mor08x5",
+   "name": "B1 WEST LOBBY"
+  },
+  {
+   "id": "lmv1mors0x6",
+   "name": "B1 EAST LOBBY"
+  },
+  {
+   "id": "lmv1mosjsx7",
+   "name": "B1 SOUTH LOBBY"
+  },
+  {
+   "id": "lmv1motbkx8",
+   "name": "B2 WEST LOBBY"
+  },
+  {
+   "id": "lmv1mou3cx9",
+   "name": "B2 EAST LOBBY"
+  },
+  {
+   "id": "lmv1mouv4x0",
+   "name": "B2 SOUTH LOBBY"
+  },
+  {
+   "id": "lmv1movmwx1",
+   "name": "PASSENGER ELEVATOR 1 WEST"
+  },
+  {
+   "id": "lmv1moweox2",
+   "name": "PASSENGER ELEVATOR 2 WEST"
+  },
+  {
+   "id": "lmv1mox6gx3",
+   "name": "PASSENGER ELEVATOR 3 EAST"
+  },
+  {
+   "id": "lmv1moxy8x4",
+   "name": "PASSENGER ELEVATOR 4 EAST"
+  },
+  {
+   "id": "lmv1moyq0x5",
+   "name": "PASSENGER ELEVATOR 5 SOUTH"
+  },
+  {
+   "id": "lmv1mozhsx6",
+   "name": "PASSENGER ELEVATOR 6 SOUTH"
+  },
+  {
+   "id": "lmv1mp09kx7",
+   "name": "SOLENE 4"
+  },
+  {
+   "id": "lmv1mp11cx8",
+   "name": "Main Lounge L2"
+  },
+  {
+   "id": "lmv1mp1t4x9",
+   "name": "Machine Room East"
+  },
+  {
+   "id": "lmv1mp2kwx0",
+   "name": "Machine Room West"
+  },
+  {
+   "id": "lmv1mp3cox1",
+   "name": "Machine Room South"
+  },
+  {
+   "id": "lmv1mp44gx2",
+   "name": "Machine Room SE"
+  }
+ ],
+ "data": {
+  "lmv1mo000x0": [
+   {
+    "t": 1798335360000,
+    "T": 25.6,
+    "RH": 77.7,
+    "S": 26.3,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo0rsx1": [
+   {
+    "t": 1798334820000,
+    "T": 25.2,
+    "RH": 80.1,
+    "S": 27.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo1jkx2": [
+   {
+    "t": 1798333140000,
+    "T": 24.3,
+    "RH": 73.3,
+    "S": 23.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo2bcx3": [
+   {
+    "t": 1798334640000,
+    "T": 25.8,
+    "RH": 74.3,
+    "S": 26.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo334x4": [
+   {
+    "t": 1798335480000,
+    "T": 25.4,
+    "RH": 75.8,
+    "S": 25.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo3uwx5": [
+   {
+    "t": 1798334940000,
+    "T": 25.1,
+    "RH": 76.5,
+    "S": 25.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo4mox6": [
+   {
+    "t": 1798334580000,
+    "T": 25.3,
+    "RH": 78.0,
+    "S": 26.3,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo5egx7": [
+   {
+    "t": 1798335420000,
+    "T": 25.8,
+    "RH": 64.9,
+    "S": 25.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo668x8": [
+   {
+    "t": 1798334880000,
+    "T": 27.1,
+    "RH": 77.9,
+    "S": 27.3,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo6y0x9": [
+   {
+    "t": 1798334640000,
+    "T": 28.3,
+    "RH": 80.4,
+    "S": 30.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "FCU-GF-F-04",
+    "as": "Defective"
+   }
+  ],
+  "lmv1mo7psx0": [
+   {
+    "t": 1798334820000,
+    "T": 26.4,
+    "RH": 80.7,
+    "S": 27.3,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo8hkx1": [
+   {
+    "t": 1798334700000,
+    "T": 26.4,
+    "RH": 77.4,
+    "S": 27.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mo99cx2": [
+   {
+    "t": 1798333320000,
+    "T": 25.8,
+    "RH": 77.8,
+    "S": 26.0,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moa14x3": [
+   {
+    "t": 1798333500000,
+    "T": 25.3,
+    "RH": 77.2,
+    "S": 25.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moaswx4": [
+   {
+    "t": 1798333320000,
+    "T": 25.4,
+    "RH": 76.4,
+    "S": 25.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mobkox5": [
+   {
+    "t": 1798333500000,
+    "T": 25.6,
+    "RH": 74.5,
+    "S": 24.9,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moccgx6": [
+   {
+    "t": 1798179960000,
+    "T": 23.0,
+    "RH": 63.2,
+    "S": 22.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mod48x7": [
+   {
+    "t": 1798333920000,
+    "T": 24.9,
+    "RH": 74.1,
+    "S": 25.4,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1modw0x8": [
+   {
+    "t": 1798333980000,
+    "T": 23.7,
+    "RH": 79.5,
+    "S": 23.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moensx9": [
+   {
+    "t": 1798334040000,
+    "T": 25.2,
+    "RH": 76.5,
+    "S": 25.9,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moffkx0": [
+   {
+    "t": 1798333680000,
+    "T": 24.0,
+    "RH": 73.1,
+    "S": 24.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mog7cx1": [
+   {
+    "t": 1798333740000,
+    "T": 24.9,
+    "RH": 72.9,
+    "S": 25.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mogz4x2": [
+   {
+    "t": 1798333860000,
+    "T": 25.5,
+    "RH": 80.5,
+    "S": 25.4,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mohqwx3": [
+   {
+    "t": 1798333860000,
+    "T": 25.4,
+    "RH": 75.7,
+    "S": 25.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moiiox4": [
+   {
+    "t": 1798333980000,
+    "T": 23.7,
+    "RH": 82.1,
+    "S": 23.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mojagx5": [
+   {
+    "t": 1798333920000,
+    "T": 24.8,
+    "RH": 75.6,
+    "S": 25.4,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mok28x6": [
+   {
+    "t": 1798075680000,
+    "T": 26.9,
+    "RH": 72.9,
+    "S": 27.3,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moku0x7": [
+   {
+    "t": 1798333440000,
+    "T": 26.9,
+    "RH": 78.6,
+    "S": 27.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mollsx8": [
+   {
+    "t": 1798333380000,
+    "T": 26.8,
+    "RH": 80.4,
+    "S": 27.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1momdkx9": [
+   {
+    "t": 1798273440000,
+    "T": 24.1,
+    "RH": 73.4,
+    "S": 24.2,
+    "by": "Judy Ann Martirez",
+    "sh": "First",
+    "ac": "Solene 1",
+    "as": "Energy savings shutdown"
+   }
+  ],
+  "lmv1mon5cx0": [
+   {
+    "t": 1798273500000,
+    "T": 25.2,
+    "RH": 75.0,
+    "S": 24.0,
+    "by": "Judy Ann Martirez",
+    "sh": "First",
+    "ac": "Solene 2",
+    "as": "Energy savings shutdown"
+   }
+  ],
+  "lmv1monx4x1": [
+   {
+    "t": 1798273560000,
+    "T": 24.4,
+    "RH": 68.8,
+    "S": 26.4,
+    "by": "Judy Ann Martirez",
+    "sh": "First",
+    "ac": "Solene 3",
+    "as": "Energy savings shutdown"
+   }
+  ],
+  "lmv1mooowx2": [
+   {
+    "t": 1798333740000,
+    "T": 26.3,
+    "RH": 72.6,
+    "S": 27.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mopgox3": [
+   {
+    "t": 1798334160000,
+    "T": 25.4,
+    "RH": 86.2,
+    "S": 26.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moq8gx4": [
+   {
+    "t": 1798334220000,
+    "T": 25.2,
+    "RH": 86.2,
+    "S": 26.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mor08x5": [
+   {
+    "t": 1798335480000,
+    "T": 25.2,
+    "RH": 74.3,
+    "S": 24.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mors0x6": [
+   {
+    "t": 1798335120000,
+    "T": 24.3,
+    "RH": 75.8,
+    "S": 25.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mosjsx7": [
+   {
+    "t": 1798334400000,
+    "T": 26.3,
+    "RH": 77.5,
+    "S": 27.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1motbkx8": [
+   {
+    "t": 1798335540000,
+    "T": 25.3,
+    "RH": 77.3,
+    "S": 24.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mou3cx9": [
+   {
+    "t": 1798335120000,
+    "T": 25.3,
+    "RH": 76.4,
+    "S": 25.9,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mouv4x0": [
+   {
+    "t": 1798334460000,
+    "T": 25.3,
+    "RH": 75.4,
+    "S": 25.6,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1movmwx1": [
+   {
+    "t": 1798335480000,
+    "T": 25.7,
+    "RH": 74.3,
+    "S": 25.4,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moweox2": [
+   {
+    "t": 1798335600000,
+    "T": 26.3,
+    "RH": 75.7,
+    "S": 25.7,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mox6gx3": [
+   {
+    "t": 1798335060000,
+    "T": 25.6,
+    "RH": 75.2,
+    "S": 26.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moxy8x4": [
+   {
+    "t": 1798335060000,
+    "T": 25.1,
+    "RH": 73.6,
+    "S": 25.8,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1moyq0x5": [
+   {
+    "t": 1798274820000,
+    "T": 26.8,
+    "RH": 61.4,
+    "S": 28.2,
+    "by": "Judy Ann Martirez",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mozhsx6": [
+   {
+    "t": 1798334340000,
+    "T": 26.1,
+    "RH": 75.3,
+    "S": 26.9,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mp09kx7": [
+   {
+    "t": 1798273560000,
+    "T": 25.8,
+    "RH": 66.2,
+    "S": 23.6,
+    "by": "Judy Ann Martirez",
+    "sh": "First",
+    "ac": "Solene 4",
+    "as": "Energy savings shutdown"
+   }
+  ],
+  "lmv1mp11cx8": [
+   {
+    "t": 1798075440000,
+    "T": 25.1,
+    "RH": 74.2,
+    "S": 24.5,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mp1t4x9": [
+   {
+    "t": 1798337160000,
+    "T": 23.8,
+    "RH": 63.2,
+    "S": 24.2,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mp2kwx0": [
+   {
+    "t": 1798336800000,
+    "T": 23.2,
+    "RH": 59.3,
+    "S": 24.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mp3cox1": [
+   {
+    "t": 1798336560000,
+    "T": 24.1,
+    "RH": 61.5,
+    "S": 23.5,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ],
+  "lmv1mp44gx2": [
+   {
+    "t": 1798336440000,
+    "T": 23.4,
+    "RH": 62.5,
+    "S": 24.1,
+    "by": "Aldrin Samuray",
+    "sh": "First",
+    "ac": "",
+    "as": "Operating"
+   }
+  ]
+ },
+ "techs": [
+  "Aldrin Samuray",
+  "Judy Ann Martirez"
+ ]
+}
